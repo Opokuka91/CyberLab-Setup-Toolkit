@@ -157,12 +157,12 @@ if ($TotalRAMGB -ge 32) {
     Write-Host "[PASS] RAM meets recommended CyberLab target: 32 GB or more" -ForegroundColor Green
     $PassedChecks++
 }
-elseif ($TotalRAMGB -ge 16) {
-    Write-Host "[PASS] RAM meets minimum CyberLab target: 16 GB or more" -ForegroundColor Yellow
+elseif ($TotalRAMGB -ge 15) {
+    Write-Host "[PASS] RAM meets practical minimum for a light CyberLab: 16 GB installed class" -ForegroundColor Yellow
     $PassedChecks++
 }
 else {
-    Write-Host "[FAIL] RAM is below recommended lab minimum: 16 GB" -ForegroundColor Red
+    Write-Host "[FAIL] RAM is below practical CyberLab minimum: 16 GB installed class" -ForegroundColor Red
     $FailedChecks++
 }
 
