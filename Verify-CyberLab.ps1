@@ -130,6 +130,78 @@ else {
     $FailedChecks++
 }
 
+
+# Hardware readiness checks
+Write-Host ""
+Write-Host "[INFO] Checking hardware readiness..." -ForegroundColor Cyan
+Write-Host ""
+
+$OperatingSystem = Get-CimInstance Win32_OperatingSystem
+$ComputerSystem = Get-CimInstance Win32_ComputerSystem
+$Processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+$SystemDrive = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+
+$TotalRAMGB = [math]::Round($ComputerSystem.TotalPhysicalMemory / 1GB, 2)
+$FreeSpaceGB = [math]::Round($SystemDrive.FreeSpace / 1GB, 2)
+$TotalSpaceGB = [math]::Round($SystemDrive.Size / 1GB, 2)
+$LogicalProcessors = $ComputerSystem.NumberOfLogicalProcessors
+
+Write-Host "[INFO] OS: $($OperatingSystem.Caption) Build $($OperatingSystem.BuildNumber)" -ForegroundColor Cyan
+Write-Host "[INFO] CPU: $($Processor.Name)" -ForegroundColor Cyan
+Write-Host "[INFO] Logical processors: $LogicalProcessors" -ForegroundColor Cyan
+Write-Host "[INFO] RAM: $TotalRAMGB GB" -ForegroundColor Cyan
+Write-Host "[INFO] C: drive free space: $FreeSpaceGB GB of $TotalSpaceGB GB" -ForegroundColor Cyan
+Write-Host ""
+
+if ($TotalRAMGB -ge 32) {
+    Write-Host "[PASS] RAM meets recommended CyberLab target: 32 GB or more" -ForegroundColor Green
+    $PassedChecks++
+}
+elseif ($TotalRAMGB -ge 16) {
+    Write-Host "[PASS] RAM meets minimum CyberLab target: 16 GB or more" -ForegroundColor Yellow
+    $PassedChecks++
+}
+else {
+    Write-Host "[FAIL] RAM is below recommended lab minimum: 16 GB" -ForegroundColor Red
+    $FailedChecks++
+}
+
+if ($LogicalProcessors -ge 8) {
+    Write-Host "[PASS] CPU logical processors meet recommended target: 8 or more" -ForegroundColor Green
+    $PassedChecks++
+}
+elseif ($LogicalProcessors -ge 4) {
+    Write-Host "[PASS] CPU logical processors meet minimum target: 4 or more" -ForegroundColor Yellow
+    $PassedChecks++
+}
+else {
+    Write-Host "[FAIL] CPU logical processors are below lab minimum: 4" -ForegroundColor Red
+    $FailedChecks++
+}
+
+if ($Processor.VirtualizationFirmwareEnabled) {
+    Write-Host "[PASS] CPU virtualization is enabled in firmware" -ForegroundColor Green
+    $PassedChecks++
+}
+else {
+    Write-Host "[FAIL] CPU virtualization is disabled in firmware" -ForegroundColor Red
+    $FailedChecks++
+}
+
+if ($FreeSpaceGB -ge 250) {
+    Write-Host "[PASS] C: drive free space meets recommended target: 250 GB or more" -ForegroundColor Green
+    $PassedChecks++
+}
+elseif ($FreeSpaceGB -ge 100) {
+    Write-Host "[PASS] C: drive free space meets minimum target: 100 GB or more" -ForegroundColor Yellow
+    $PassedChecks++
+}
+else {
+    Write-Host "[FAIL] C: drive free space is below lab minimum: 100 GB" -ForegroundColor Red
+    $FailedChecks++
+}
+
+
 Write-Host ""
 Write-Host "Verification Summary"
 Write-Host "Passed checks: $PassedChecks" -ForegroundColor Green
