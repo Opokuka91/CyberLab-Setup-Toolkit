@@ -1,0 +1,12 @@
+# Ignore log files
+Logs/
+
+# PowerShell transcripts
+*.log
+
+# VS Code workspace settings
+.vscode/
+
+# Temporary files
+*.tmp
+*.bak
