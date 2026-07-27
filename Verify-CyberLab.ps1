@@ -88,6 +88,48 @@ foreach ($FolderName in $RequiredFolders) {
     }
 }
 
+
+# Required command checks
+$RequiredCommands = @(
+    "pwsh",
+    "git",
+    "python",
+    "winget",
+    "code"
+)
+
+Write-Host "[INFO] Checking required commands..." -ForegroundColor Cyan
+Write-Host ""
+
+foreach ($Command in $RequiredCommands) {
+    $CommandInfo = Get-Command $Command -ErrorAction SilentlyContinue
+
+    if ($CommandInfo) {
+        Write-Host "[PASS] $Command found at $($CommandInfo.Source)" -ForegroundColor Green
+        $PassedChecks++
+    }
+    else {
+        Write-Host "[FAIL] $Command was not found in PATH" -ForegroundColor Red
+        $FailedChecks++
+    }
+}
+
+# VirtualBox check
+$VirtualBoxPath = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
+
+Write-Host ""
+Write-Host "[INFO] Checking VirtualBox..." -ForegroundColor Cyan
+Write-Host ""
+
+if (Test-Path -Path $VirtualBoxPath) {
+    Write-Host "[PASS] VirtualBox found at $VirtualBoxPath" -ForegroundColor Green
+    $PassedChecks++
+}
+else {
+    Write-Host "[FAIL] VirtualBox was not found at $VirtualBoxPath" -ForegroundColor Red
+    $FailedChecks++
+}
+
 Write-Host ""
 Write-Host "Verification Summary"
 Write-Host "Passed checks: $PassedChecks" -ForegroundColor Green
